@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# secrets
+.env
+
+CLAUDE.md
+/skills
+.CLAUDE
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv
+*.db
