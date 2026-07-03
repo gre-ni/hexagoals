@@ -1,56 +1,98 @@
 import InlineForm from './InlineForm'
-import { ui } from '../visuals/theme'
-import type { Item, Realm } from '../types'
+import TaskRow from './TaskRow'
+import { theme, ui } from '../visuals/theme'
+import { PROJECT_LIMIT, SUBITEM_LIMIT } from '../types'
+import type { Realm, TaskRef } from '../types'
 
 interface ProjectPanelProps {
   realm: Realm
   onCreateProject: (name: string) => void
-  onCreateList: (projectId: number, name: string) => void
-  onCreateItem: (listId: number, text: string) => void
-  onToggle: (item: Item) => void
+  onCreateItem: (projectId: number, text: string, parentId?: number) => void
+  onQuickDone: (task: TaskRef) => void
+  onOpenTask: (task: TaskRef) => void
+  onDeleteTask: (task: TaskRef) => void
 }
 
 export default function ProjectPanel({
   realm,
   onCreateProject,
-  onCreateList,
   onCreateItem,
-  onToggle,
+  onQuickDone,
+  onOpenTask,
+  onDeleteTask,
 }: ProjectPanelProps) {
   return (
     <aside className={ui.panel}>
       <h1 className={ui.panelTitle}>{realm.name}</h1>
       {realm.projects.map((project) => (
         <section key={project.id} className={ui.project}>
-          <h2 className={ui.projectName}>{project.name}</h2>
-          {project.lists.map((list) => (
-            <div key={list.id} className={ui.list}>
-              <h3 className={ui.listName}>{list.name}</h3>
-              {list.items.map((item) => (
-                <label key={item.id} className={`${ui.item} ${item.done ? ui.itemDone : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={!!item.done}
-                    onChange={() => onToggle(item)}
-                  />
-                  {item.text}
-                </label>
-              ))}
-              <InlineForm
-                placeholder="New item"
-                onSubmit={(text) => onCreateItem(list.id, text)}
+          <h2 className={ui.projectHeader}>
+            <span className={ui.colorTag} style={{ backgroundColor: project.color }} />
+            {project.name}
+          </h2>
+          {project.items.map((item) => (
+            <div key={item.id} className={ui.itemBlock}>
+              <TaskRow
+                text={item.text}
+                done={!!item.done}
+                className={ui.item}
+                onQuickDone={() => onQuickDone({ kind: 'item', item })}
+                onOpen={() => onOpenTask({ kind: 'item', item })}
+                onDelete={() => onDeleteTask({ kind: 'item', item })}
               />
+              {(item.subitems ?? []).map((sub) => (
+                <TaskRow
+                  key={sub.id}
+                  text={sub.text}
+                  done={!!sub.done}
+                  className={ui.subitem}
+                  onQuickDone={() => onQuickDone({ kind: 'item', item: sub })}
+                  onOpen={() => onOpenTask({ kind: 'item', item: sub })}
+                  onDelete={() => onDeleteTask({ kind: 'item', item: sub })}
+                />
+              ))}
+              {(item.subitems?.length ?? 0) < SUBITEM_LIMIT && (
+                <div className={ui.subForm}>
+                  <InlineForm
+                    placeholder="New subitem"
+                    onSubmit={(text) => onCreateItem(project.id, text, item.id)}
+                  />
+                </div>
+              )}
             </div>
           ))}
-          <div className={ui.list}>
+          <div className={ui.itemBlock}>
             <InlineForm
-              placeholder="New list"
-              onSubmit={(name) => onCreateList(project.id, name)}
+              placeholder="New item"
+              onSubmit={(text) => onCreateItem(project.id, text)}
             />
           </div>
         </section>
       ))}
-      <InlineForm placeholder="New project" onSubmit={onCreateProject} />
+      {realm.oneoffs.length > 0 && (
+        <section className={ui.project}>
+          <h2 className={ui.projectHeader}>
+            <span className={ui.colorTag} style={{ backgroundColor: theme.oneoffTile.fill }} />
+            One-off tasks
+          </h2>
+          <div className={ui.itemBlock}>
+            {realm.oneoffs.map((oneoff) => (
+              <TaskRow
+                key={oneoff.id}
+                text={oneoff.text}
+                done={!!oneoff.done}
+                className={ui.item}
+                onQuickDone={() => onQuickDone({ kind: 'oneoff', oneoff })}
+                onOpen={() => onOpenTask({ kind: 'oneoff', oneoff })}
+                onDelete={() => onDeleteTask({ kind: 'oneoff', oneoff })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      {realm.projects.length < PROJECT_LIMIT && (
+        <InlineForm placeholder="New project" onSubmit={onCreateProject} />
+      )}
     </aside>
   )
 }

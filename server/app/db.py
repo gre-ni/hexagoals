@@ -18,19 +18,23 @@ CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY,
     realm_id INTEGER NOT NULL REFERENCES realms(id),
     name TEXT NOT NULL,
-    position INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS lists (
-    id INTEGER PRIMARY KEY,
-    project_id INTEGER NOT NULL REFERENCES projects(id),
-    name TEXT NOT NULL,
+    color TEXT NOT NULL,
     position INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY,
-    list_id INTEGER NOT NULL REFERENCES lists(id),
+    project_id INTEGER NOT NULL REFERENCES projects(id),
+    parent_id INTEGER REFERENCES items(id),
     text TEXT NOT NULL,
     position INTEGER NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS oneoffs (
+    id INTEGER PRIMARY KEY,
+    realm_id INTEGER NOT NULL REFERENCES realms(id),
+    q INTEGER NOT NULL,
+    r INTEGER NOT NULL,
+    text TEXT NOT NULL,
     done INTEGER NOT NULL DEFAULT 0
 );
 """

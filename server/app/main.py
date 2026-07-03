@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .db import init_db
-from .routes import items, lists, projects, realms
+from .routes import items, oneoffs, projects, realms
 
 init_db()
 
@@ -17,5 +17,5 @@ app.add_middleware(
 
 app.include_router(realms.router)
 app.include_router(projects.router)
-app.include_router(lists.router)
 app.include_router(items.router)
+app.include_router(oneoffs.router)

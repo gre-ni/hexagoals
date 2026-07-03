@@ -31,14 +31,18 @@ def realm_full(realm_id: int):
         "SELECT * FROM projects WHERE realm_id = ? ORDER BY position", (realm_id,)
     )
     for project in projects:
-        project["lists"] = query(
-            "SELECT * FROM lists WHERE project_id = ? ORDER BY position",
+        items = query(
+            "SELECT * FROM items WHERE project_id = ? AND parent_id IS NULL ORDER BY position",
             (project["id"],),
         )
-        for lst in project["lists"]:
-            lst["items"] = query(
-                "SELECT * FROM items WHERE list_id = ? ORDER BY position",
-                (lst["id"],),
+        for item in items:
+            item["subitems"] = query(
+                "SELECT * FROM items WHERE parent_id = ? ORDER BY position",
+                (item["id"],),
             )
+        project["items"] = items
     realm["projects"] = projects
+    realm["oneoffs"] = query(
+        "SELECT * FROM oneoffs WHERE realm_id = ? ORDER BY id", (realm_id,)
+    )
     return realm
