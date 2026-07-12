@@ -1,5 +1,7 @@
 # Hexagoals
 
+[Vibecoding experiment :)]
+
 Todo lists as a boardgame-style map. The realm has a 7-hex **base** at the
 centre; each **project** is one coloured path of tiles leaving the base in its
 own direction, opening with a dashed **project setup** tile (future home of
